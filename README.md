@@ -18,16 +18,24 @@ I write about building things on [my blog](https://juraj.bednar.io/en/blog-en/).
 ## Build
 
 ```bash
-npm install
-npx webpack
+npm ci
+npm test
+npm run build
 ```
+
+This writes `dist/bundle.js` and `dist/version.json`. Deploy `index.html`, `manifest.json`, `img/`
+and `dist/`. For a new version, change it in `package.json` and in the `bundle.js?v=` address in
+`index.html` (a test compares them); open pages load it by themselves when nobody is typing.
 
 Then serve over http(s), if you use [my dotfiles](https://github.com/jooray/dotfiles), you can just run "server 8000" in this directory.
 
 ## How it works
 
-The web creates a random Nostr identity and sends a DM to a backend bot powered by [nostr-ai-bot](https://github.com/jooray/nostr-ai-bot).
-Then it displays the reply.
+For every question the page creates a random Nostr identity and sends a DM to a backend bot powered by [nostr-ai-bot](https://github.com/jooray/nostr-ai-bot).
+Then it waits for the reply to that identity and displays it. The bot looks for new questions every ten seconds, so an
+answer takes about half a minute.
+
+The page and the bot only meet on relays that both of them use. The list is in `src/index.js`.
 
 ## Goal
 
