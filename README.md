@@ -2,6 +2,8 @@
 
 Use it [online](https://juraj.bednar.io/esolevel)
 
+<img src="img/central-banking-8.png" alt="The page rates central banking at eso level 8 of 10" width="300">
+
 <!-- jooray-links:start -->
 ### More from me
 
