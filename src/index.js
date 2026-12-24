@@ -141,14 +141,27 @@ async function estimate() {
     }
 }
 
-// Load a newer version when there is one, but never under somebody's hands.
+// Load a newer version when there is one, but never under somebody's hands: right
+// away on an untouched page, otherwise after ten quiet minutes. Text that was
+// typed and not sent comes back after the reload.
+const QUIET = 10 * 60 * 1000;
+let lastTouch = 0;
+
+function mayReload() {
+    if (busy) return false;
+    const untouched = !$('messageInput').value && $('responseArea').hidden;
+    return untouched || Date.now() - lastTouch > QUIET;
+}
+
 async function checkVersion() {
-    if (busy || $('messageInput').value || !$('responseArea').hidden) return;
+    if (!mayReload()) return;
     try {
         const response = await fetch('dist/version.json', { cache: 'no-store' });
         const { version } = await response.json();
         if (version === VERSION || sessionStorage.getItem('reloadedFor') === version) return;
+        if (!mayReload()) return; // somebody started while we were asking
         sessionStorage.setItem('reloadedFor', version);
+        sessionStorage.setItem('unsent', $('responseArea').hidden ? $('messageInput').value : '');
         location.reload();
     } catch (error) {
         // offline, or not deployed with a version file: keep the page that works
@@ -173,4 +186,14 @@ $('examples').addEventListener('click', (event) => {
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) checkVersion();
 });
+['input', 'pointerdown', 'keydown', 'scroll'].forEach((type) => {
+    document.addEventListener(type, () => { lastTouch = Date.now(); }, { passive: true });
+});
+setInterval(checkVersion, 15 * 60 * 1000);
+try {
+    if (!$('messageInput').value) $('messageInput').value = sessionStorage.getItem('unsent') || '';
+    sessionStorage.removeItem('unsent');
+} catch (error) {
+    // storage is blocked: nothing was saved either
+}
 checkVersion();

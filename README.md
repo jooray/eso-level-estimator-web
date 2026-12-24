@@ -25,7 +25,7 @@ npm run build
 
 This writes `dist/bundle.js` and `dist/version.json`. Deploy `index.html`, `manifest.json`, `img/`
 and `dist/`. For a new version, change it in `package.json` and in the `bundle.js?v=` address in
-`index.html` (a test compares them); open pages load it by themselves when nobody is typing.
+`index.html` (a test compares them); open pages look for it every 15 minutes and load it when nobody has touched them for ten.
 
 Then serve over http(s), if you use [my dotfiles](https://github.com/jooray/dotfiles), you can just run "server 8000" in this directory.
 

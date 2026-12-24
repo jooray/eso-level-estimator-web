@@ -18,7 +18,7 @@ export function parseReply(reply) {
     const match = text.match(/eso level\W*?(\d+)(?![\d.,]*\d)/i);
     const level = match ? Number(match[1]) : NaN;
     if (!match || level > 10) return { level: null, reasoning: text };
-    const marker = text.match(/\breasoning\W*?:\W*/i);
+    const marker = text.match(/\breasoning\W*?:[\s*]*/i);
     const rest = marker
         ? text.slice(marker.index + marker[0].length)
         : text.slice(match.index + match[0].length).replace(/^[^\p{L}\p{N}"'(]+/u, '');

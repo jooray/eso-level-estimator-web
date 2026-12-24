@@ -35,3 +35,10 @@ test('the page loads the bundle of this version', () => {
     const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
     assert.ok(page.includes(`dist/bundle.js?v=${version}"`));
 });
+
+test('the reasoning keeps its first letter, quote or bracket', () => {
+    for (const reasoning of ['Šamanizmus je starý', 'Это не наука', '"Energy" is vague', '(Mostly) belief']) {
+        const reply = `**Estimated eso level:** 9 - 🔮\n\n**Reasoning:** ${reasoning}`;
+        assert.equal(parseReply(reply).reasoning, reasoning);
+    }
+});
